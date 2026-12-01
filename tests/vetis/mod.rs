@@ -15,6 +15,14 @@ mod tokio {
     };
     use tokio::fs::read_to_string;
     use vetis::{VetisServer, VetisTestResult, host::HostConfig, security::TlsConfig};
+    #[allow(unused_imports)]
+    use vetis_cache::provider::{
+        FilesytemCacheBackendConfig, MokaCacheBackendConfig, OkaCacheConfig,
+    };
+    #[allow(unused_imports)]
+    use vetis_flash::FlashHookConfig;
+    #[allow(unused_imports)]
+    use vetis_log::appender::StderrLogConfig;
     use vetis_matchers::request::PathMatcherConfig;
     use vetis_tokio::{
         ServerConfig, Vetis,
@@ -22,9 +30,8 @@ mod tokio {
     };
 
     #[allow(unused)]
-    #[derive(Deserialize, Clone)]
+    #[derive(Deserialize, Clone, Debug)]
     pub struct VetisConfig {
-        log_level: String,
         worker_threads: usize,
         max_blocking_threads: usize,
         server: ServerConfig,
@@ -34,54 +41,50 @@ mod tokio {
     async fn test_from_file() -> VetisTestResult<()> {
         let config_path = Path::new("files/public/vetis-cache.yaml");
         if config_path.exists() {
-            let file = read_to_string(&config_path).await;
-            if let Ok(file) = file {
-                let config = serde_yaml_ng::from_str::<VetisConfig>(&file);
-                if let Ok(config) = config {
-                    let config_clone = config
-                        .server
-                        .clone();
-                    expect(
-                        config_clone
-                            .hosts()
-                            .len(),
-                    )
-                    .to_be(eq(1));
+            let file = read_to_string(&config_path)
+                .await
+                .unwrap();
+            let config = serde_yaml_ng::from_str::<VetisConfig>(&file).unwrap();
 
-                    let host = &config_clone.hosts()[0];
-                    expect(host.hostname()).to_be(eq("localhost"));
+            let config_clone = config
+                .server
+                .clone();
+            expect(
+                config_clone
+                    .hosts()
+                    .len(),
+            )
+            .to_be(eq(1));
 
-                    let mut server = Vetis::from_config(config.server).await?;
-                    server
-                        .start()
-                        .await?;
+            let host = &config_clone.hosts()[0];
+            expect(host.hostname()).to_be(eq("localhost"));
 
-                    let cert = tokio::fs::read(CA_CERT).await?;
-                    let client = deboa_tokio::Client::builder()
-                        .certificate(DeboaCertificate::from_slice(&cert, ContentEncoding::DER))
-                        .build();
+            let mut server = Vetis::from_config(config.server);
+            server
+                .start()
+                .await?;
 
-                    let request = request::get("https://localhost:8443/")?
-                        .version(Version::HTTP_2)
-                        .send_with(&client)
-                        .await?;
+            let cert = tokio::fs::read(CA_CERT).await?;
+            let client = deboa_tokio::Client::builder()
+                .certificate(DeboaCertificate::from_slice(&cert, ContentEncoding::DER))
+                .build();
 
-                    assert_eq!(request.status(), http::StatusCode::OK);
+            let request = request::get("https://localhost:8443/")?
+                .version(Version::HTTP_2)
+                .send_with(&client)
+                .await?;
 
-                    server
-                        .stop()
-                        .await?;
-                } else {
-                    eprintln!(
-                        "Could not read : {}",
-                        config
-                            .err()
-                            .unwrap()
-                    );
-                }
-            } else {
-                eprintln!("Failed to start server: {}", config_path.display());
-            }
+            assert_eq!(request.status(), http::StatusCode::OK);
+            assert_eq!(
+                request
+                    .text()
+                    .await?,
+                "Hola VeTiS!"
+            );
+
+            server
+                .stop()
+                .await?;
         } else {
             eprintln!(
                 "Failed to start server: Config file does not exist: {}",
