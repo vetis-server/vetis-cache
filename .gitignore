@@ -7,3 +7,5 @@ target
 .DS_Store
 .samoyed
 lcov.info
+.vscode/launch.json
+.vscode/tasks.json
