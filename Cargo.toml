@@ -19,7 +19,7 @@ runtime-tokio = ["dep:tokio"]
 [dependencies]
 http = "1.5.0"
 http-serde-ext = "1.0.2"
-human-units = { version = "0.6.0", features = ["serde"] }
+human-units = { version = "0.6.1", features = ["serde"] }
 md5 = "0.8.1"
 oka = { path = "../oka" }
 serde = { version = "1.0.228", features = ["derive"] }
