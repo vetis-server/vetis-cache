@@ -8,7 +8,6 @@ Cache support for the vetis HTTP server framework. This module provides efficien
 
 - Cache content
 
-
 ## Installation
 
 Add this to your `Cargo.toml`:
@@ -32,9 +31,9 @@ Choose the appropriate runtime feature for your project:
 Configure cache hook using the builder pattern:
 
 ```rust,ignore
-use vetis_cache::CacheHookConfig;
+use vetis_cache::OkaCacheConfig;
 
-let config = CacheHookConfig::builder()
+let config = OkaCacheConfig::builder()
     .build()?;
 ```
 
@@ -42,7 +41,17 @@ let config = CacheHookConfig::builder()
 
 ```yaml
 ...
-name: cache
+cache:
+  provider: "oka"
+  ttl: "5m"
+  max_body_size: "50m"
+  l1_backend:
+    engine: "moka"
+    max_items: 10000
+    ttl: "30s"
+  l2_backend:
+    engine: "filesystem"
+    base_dir: "/tmp"
 ```
 
 ### Configuration Options
