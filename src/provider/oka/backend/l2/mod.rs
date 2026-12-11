@@ -59,11 +59,7 @@ impl CacheBackend for ExternalL2CacheBackend {
     fn get<'a>(&'a self, key: &'a str) -> CacheFutureResult<'a, Option<Vec<u8>>> {
         let future = async move {
             match self {
-                Self::Filesystem(backend) => {
-                    backend
-                        .get(key)
-                        .await
-                }
+                Self::Filesystem(backend) => backend.get(key).await,
             }
         };
 
@@ -78,11 +74,7 @@ impl CacheBackend for ExternalL2CacheBackend {
     ) -> CacheFutureResult<'a, ()> {
         let future = async move {
             match self {
-                Self::Filesystem(backend) => {
-                    backend
-                        .set(key, value, _ttl)
-                        .await
-                }
+                Self::Filesystem(backend) => backend.set(key, value, _ttl).await,
             }
         };
 
@@ -92,11 +84,7 @@ impl CacheBackend for ExternalL2CacheBackend {
     fn delete<'a>(&'a self, key: &'a str) -> CacheFutureResult<'a, ()> {
         let future = async move {
             match self {
-                Self::Filesystem(backend) => {
-                    backend
-                        .delete(key)
-                        .await
-                }
+                Self::Filesystem(backend) => backend.delete(key).await,
             }
         };
 

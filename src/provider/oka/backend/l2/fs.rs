@@ -18,7 +18,9 @@ impl FilesytemCacheBackendConfigBuilder {
 
     /// Build a new cache
     pub fn build(self) -> FilesytemCacheBackendConfig {
-        FilesytemCacheBackendConfig { base_dir: self.base_dir }
+        FilesytemCacheBackendConfig {
+            base_dir: self.base_dir,
+        }
     }
 }
 
@@ -30,7 +32,9 @@ pub struct FilesytemCacheBackendConfig {
 
 impl Default for FilesytemCacheBackendConfig {
     fn default() -> Self {
-        FilesytemCacheBackendConfig { base_dir: "/tmp".into() }
+        FilesytemCacheBackendConfig {
+            base_dir: "/tmp".into(),
+        }
     }
 }
 
@@ -43,7 +47,9 @@ impl From<FilesytemCacheBackendConfig> for L2CacheBackendConfig {
 impl FilesytemCacheBackendConfig {
     /// Create a new cache backend config builder
     pub fn builder() -> FilesytemCacheBackendConfigBuilder {
-        FilesytemCacheBackendConfigBuilder { base_dir: "/tmp".into() }
+        FilesytemCacheBackendConfigBuilder {
+            base_dir: "/tmp".into(),
+        }
     }
 
     /// Return max item this cache can hold

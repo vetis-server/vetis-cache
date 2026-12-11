@@ -25,9 +25,7 @@ async fn test_can_store_cache() -> VetisTestResult<()> {
     let vetis_request = vetis::request::Request::new(http_request);
     let vetis_response = Response::builder().text("text");
 
-    cache
-        .store(&vetis_request, vetis_response)
-        .await?;
+    cache.store(&vetis_request, vetis_response).await?;
 
     Ok(())
 }
@@ -47,28 +45,18 @@ async fn test_can_lookup_cache() -> VetisTestResult<()> {
         .body(hyper_body_utils::HttpBody::empty())?;
 
     let vetis_request = vetis::request::Request::new(http_request);
-    let vetis_response = Response::builder()
-        .status(StatusCode::OK)
-        .text("text");
+    let vetis_response = Response::builder().status(StatusCode::OK).text("text");
 
-    cache
-        .store(&vetis_request, vetis_response)
-        .await?;
+    cache.store(&vetis_request, vetis_response).await?;
 
-    let response = cache
-        .lookup(&vetis_request)
-        .await?;
+    let response = cache.lookup(&vetis_request).await?;
 
     assert!(response.is_some());
-    let response = response
-        .unwrap()
-        .into_inner();
+    let response = response.unwrap().into_inner();
     assert_eq!(response.status(), StatusCode::OK);
     if let HttpBody::Standard(content) = response.body() {
         assert_eq!(
-            content
-                .clone()
-                .into_inner(),
+            content.clone().into_inner(),
             Some(Bytes::from_static(b"text"))
         );
     }
@@ -96,30 +84,20 @@ async fn test_can_lookup_cache_l1_expired() -> VetisTestResult<()> {
         .body(hyper_body_utils::HttpBody::empty())?;
 
     let vetis_request = vetis::request::Request::new(http_request);
-    let vetis_response = Response::builder()
-        .status(StatusCode::OK)
-        .text("text");
+    let vetis_response = Response::builder().status(StatusCode::OK).text("text");
 
-    cache
-        .store(&vetis_request, vetis_response)
-        .await?;
+    cache.store(&vetis_request, vetis_response).await?;
 
     sleep(Duration::from_secs(3)).await;
 
-    let response = cache
-        .lookup(&vetis_request)
-        .await?;
+    let response = cache.lookup(&vetis_request).await?;
 
     assert!(response.is_some());
-    let response = response
-        .unwrap()
-        .into_inner();
+    let response = response.unwrap().into_inner();
     assert_eq!(response.status(), StatusCode::OK);
     if let HttpBody::Standard(content) = response.body() {
         assert_eq!(
-            content
-                .clone()
-                .into_inner(),
+            content.clone().into_inner(),
             Some(Bytes::from_static(b"text"))
         );
     }
@@ -147,19 +125,13 @@ async fn test_can_lookup_cache_all_expired() -> VetisTestResult<()> {
         .body(HttpBody::empty())?;
 
     let vetis_request = vetis::request::Request::new(http_request);
-    let vetis_response = Response::builder()
-        .status(StatusCode::OK)
-        .text("text");
+    let vetis_response = Response::builder().status(StatusCode::OK).text("text");
 
-    cache
-        .store(&vetis_request, vetis_response)
-        .await?;
+    cache.store(&vetis_request, vetis_response).await?;
 
     sleep(Duration::from_secs(7)).await;
 
-    let response = cache
-        .lookup(&vetis_request)
-        .await?;
+    let response = cache.lookup(&vetis_request).await?;
 
     assert!(response.is_none());
 

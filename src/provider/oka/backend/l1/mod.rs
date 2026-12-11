@@ -58,11 +58,7 @@ impl CacheBackend for ExternalL1CacheBackend {
     fn get<'a>(&'a self, key: &'a str) -> CacheFutureResult<'a, Option<Vec<u8>>> {
         let future = async move {
             match self {
-                Self::Moka(backend) => {
-                    backend
-                        .get(key)
-                        .await
-                }
+                Self::Moka(backend) => backend.get(key).await,
             }
         };
 
@@ -77,11 +73,7 @@ impl CacheBackend for ExternalL1CacheBackend {
     ) -> CacheFutureResult<'a, ()> {
         let future = async move {
             match self {
-                Self::Moka(backend) => {
-                    backend
-                        .set(key, value, ttl)
-                        .await
-                }
+                Self::Moka(backend) => backend.set(key, value, ttl).await,
             }
         };
 
@@ -91,11 +83,7 @@ impl CacheBackend for ExternalL1CacheBackend {
     fn delete<'a>(&'a self, key: &'a str) -> CacheFutureResult<'a, ()> {
         let future = async move {
             match self {
-                Self::Moka(backend) => {
-                    backend
-                        .delete(key)
-                        .await
-                }
+                Self::Moka(backend) => backend.delete(key).await,
             }
         };
 

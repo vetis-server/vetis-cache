@@ -16,7 +16,11 @@ impl SharedValue for CachedResponse {}
 
 impl Clone for CachedResponse {
     fn clone(&self) -> Self {
-        Self { status: self.status, headers: self.headers.clone(), body: self.body.clone() }
+        Self {
+            status: self.status,
+            headers: self.headers.clone(),
+            body: self.body.clone(),
+        }
     }
 }
 

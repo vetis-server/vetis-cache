@@ -158,8 +158,7 @@ impl OkaCacheConfig {
 
     /// Return ttl overide by status
     pub fn status_ttl(&self) -> Option<&HashMap<Str, Duration>> {
-        self.status_ttl
-            .as_ref()
+        self.status_ttl.as_ref()
     }
 
     /// Return mutable ttl overide by status
@@ -196,9 +195,7 @@ impl OkaCacheConfig {
         OkaCacheConfigBuilder {
             matcher: None,
             ttl: Duration(std::time::Duration::from_secs(300)),
-            max_body_size: "50m"
-                .parse::<Size>()
-                .expect("Invalid size"),
+            max_body_size: "50m".parse::<Size>().expect("Invalid size"),
             status_ttl: None,
             l1_backend: None,
             l2_backend: None,
@@ -209,9 +206,7 @@ impl OkaCacheConfig {
 #[typetag::serde(name = "oka")]
 impl CacheConfig for OkaCacheConfig {
     fn matcher(&self) -> Option<&dyn MatcherConfig> {
-        self.matcher
-            .as_ref()
-            .map(|m| m.as_ref())
+        self.matcher.as_ref().map(|m| m.as_ref())
     }
 
     fn boxed_clone(&self) -> Box<dyn CacheConfig> {
@@ -244,7 +239,11 @@ impl OkaCache {
     ///
     /// * `OkaCache` - The cache provider
     pub fn new(config: OkaCacheConfig) -> OkaCache {
-        OkaCache { matcher: None, config, inner: None }
+        OkaCache {
+            matcher: None,
+            config,
+            inner: None,
+        }
     }
 
     /// Return cache config
@@ -266,11 +265,7 @@ impl OkaCache {
     }
 
     fn hash_uri(&self, request: &Request) -> String {
-        let digest = md5::compute(
-            request
-                .uri()
-                .to_string(),
-        );
+        let digest = md5::compute(request.uri().to_string());
         format!("{:x}", digest)
     }
 }
@@ -285,16 +280,8 @@ impl Cache for OkaCache {
             self.matcher = matcher;
 
             let ttl = self.config.ttl();
-            let l1_backend = self
-                .config
-                .l1_backend()
-                .to_l1_backend()
-                .await?;
-            let l2_backend = self
-                .config
-                .l2_backend()
-                .to_l2_backend()
-                .await?;
+            let l1_backend = self.config.l1_backend().to_l1_backend().await?;
+            let l2_backend = self.config.l2_backend().to_l2_backend().await?;
 
             let cache = oka::Cache::new(Arc::new(l1_backend), Arc::new(l2_backend), *ttl);
 
@@ -307,15 +294,17 @@ impl Cache for OkaCache {
     }
 
     fn has_matches(&self, context: &Context) -> bool {
-        if let Some(matcher) = &self.matcher { matcher.is_match(context) } else { true }
+        if let Some(matcher) = &self.matcher {
+            matcher.is_match(context)
+        } else {
+            true
+        }
     }
 
     fn lookup<'a>(&'a self, request: &'a Request) -> VetisFutureResult<'a, Option<Response>> {
         let future = async move {
             if let Some(cache) = &self.inner
-                && let Ok(Some(cached_response)) = cache
-                    .get(&self.hash_uri(request))
-                    .await
+                && let Ok(Some(cached_response)) = cache.get(&self.hash_uri(request)).await
             {
                 Ok(Some(cached_response.into()))
             } else {

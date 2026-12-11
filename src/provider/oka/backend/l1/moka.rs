@@ -23,7 +23,10 @@ impl MokaCacheBackendConfigBuilder {
 
     /// Build a new cache
     pub fn build(self) -> MokaCacheBackendConfig {
-        MokaCacheBackendConfig { max_items: self.max_items, ttl: self.ttl }
+        MokaCacheBackendConfig {
+            max_items: self.max_items,
+            ttl: self.ttl,
+        }
     }
 }
 
