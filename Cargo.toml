@@ -16,27 +16,27 @@ default = ["runtime-tokio"]
 runtime-tokio = ["dep:tokio"]
 
 [dependencies]
-http = "1.5.0"
+http = "1.6.0"
 http-serde-ext = "1.0.2"
 human-units = { version = "0.6.1", features = ["serde"] }
 md5 = "0.8.1"
-oka = { path = "../oka" }
+oka = { version = "0.2.0" }
 serde = { version = "1.0.228", features = ["derive"] }
 tokio = { version = "1.54.1", optional = true }
 typetag = "0.2.21"
-vetis = { path = "../vetis/vetis" }
+vetis = { version = "0.1.7" }
 
 [dev-dependencies]
 bytes = "1.12.2"
-caramelo = "0.1.6"
-deboa = { version = "0.1.8" }
-deboa-tokio = { version = "0.2.0", default-features = false, features = [
+caramelo = "0.1.7"
+deboa = { version = "0.1.9" }
+deboa-tokio = { version = "0.2.1-beta.1", default-features = false, features = [
   "http2",
   "rust-tls",
   "default-rustls-provider",
   "default-rustls-verifier",
 ] }
-hyper-body-utils = { version = "0.1.19", default-features = false }
+hyper-body-utils = { version = "0.1.22", default-features = false }
 serde_yaml_ng = "0.10.0"
 tokio = { version = "1.54.1", default-features = false, features = ["macros"] }
 vetis-flash = { path = "../vetis-flash", features = ["runtime-tokio"] }
