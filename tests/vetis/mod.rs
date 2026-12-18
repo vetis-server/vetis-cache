@@ -17,7 +17,7 @@ mod tokio {
     use vetis::{VetisServer, VetisTestResult, host::HostConfig, security::TlsConfig};
     #[allow(unused_imports)]
     use vetis_cache::provider::{
-        FilesytemCacheBackendConfig, MokaCacheBackendConfig, OkaCacheConfig,
+        FilesystemCacheBackendConfig, MokaCacheBackendConfig, OkaCacheConfig,
     };
     #[allow(unused_imports)]
     use vetis_flash::FlashHookConfig;
@@ -113,7 +113,7 @@ mod tokio {
             .certificate(DeboaCertificate::from_slice(&cert, ContentEncoding::DER))
             .build();
 
-        let request = request::get("https://localhost:9100/")?
+        let request = request::get("https://localhost:9100/hello")?
             .version(Version::HTTP_11)
             .send_with(&client)
             .await?;

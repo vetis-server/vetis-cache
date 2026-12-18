@@ -24,7 +24,7 @@ oka = { version = "0.2.0" }
 serde = { version = "1.0.228", features = ["derive"] }
 tokio = { version = "1.54.1", optional = true }
 typetag = "0.2.21"
-vetis = { version = "0.1.7" }
+vetis = { path = "../vetis/vetis" }
 
 [dev-dependencies]
 bytes = "1.12.2"

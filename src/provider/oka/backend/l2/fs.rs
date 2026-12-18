@@ -5,11 +5,11 @@ use std::path::PathBuf;
 #[derive(Debug)]
 
 /// MokaCacheBackendConfigBuilder
-pub struct FilesytemCacheBackendConfigBuilder {
+pub struct FilesystemCacheBackendConfigBuilder {
     base_dir: PathBuf,
 }
 
-impl FilesytemCacheBackendConfigBuilder {
+impl FilesystemCacheBackendConfigBuilder {
     /// Allow set max items this cache can hold
     pub fn base_dir(mut self, base_dir: impl Into<PathBuf>) -> Self {
         self.base_dir = base_dir.into();
@@ -17,8 +17,8 @@ impl FilesytemCacheBackendConfigBuilder {
     }
 
     /// Build a new cache
-    pub fn build(self) -> FilesytemCacheBackendConfig {
-        FilesytemCacheBackendConfig {
+    pub fn build(self) -> FilesystemCacheBackendConfig {
+        FilesystemCacheBackendConfig {
             base_dir: self.base_dir,
         }
     }
@@ -26,28 +26,28 @@ impl FilesytemCacheBackendConfigBuilder {
 
 #[derive(Clone, Serialize, Deserialize, Debug)]
 /// MokaCacheBackendConfig
-pub struct FilesytemCacheBackendConfig {
+pub struct FilesystemCacheBackendConfig {
     base_dir: PathBuf,
 }
 
-impl Default for FilesytemCacheBackendConfig {
+impl Default for FilesystemCacheBackendConfig {
     fn default() -> Self {
-        FilesytemCacheBackendConfig {
+        FilesystemCacheBackendConfig {
             base_dir: "/tmp".into(),
         }
     }
 }
 
-impl From<FilesytemCacheBackendConfig> for L2CacheBackendConfig {
-    fn from(config: FilesytemCacheBackendConfig) -> L2CacheBackendConfig {
+impl From<FilesystemCacheBackendConfig> for L2CacheBackendConfig {
+    fn from(config: FilesystemCacheBackendConfig) -> L2CacheBackendConfig {
         Filesystem(config)
     }
 }
 
-impl FilesytemCacheBackendConfig {
+impl FilesystemCacheBackendConfig {
     /// Create a new cache backend config builder
-    pub fn builder() -> FilesytemCacheBackendConfigBuilder {
-        FilesytemCacheBackendConfigBuilder {
+    pub fn builder() -> FilesystemCacheBackendConfigBuilder {
+        FilesystemCacheBackendConfigBuilder {
             base_dir: "/tmp".into(),
         }
     }
@@ -64,7 +64,7 @@ impl FilesytemCacheBackendConfig {
 }
 
 #[typetag::serde(name = "filesystem")]
-impl vetis::cache::L2CacheBackendConfig for FilesytemCacheBackendConfig {
+impl vetis::cache::L2CacheBackendConfig for FilesystemCacheBackendConfig {
     fn boxed_clone(&self) -> Box<dyn vetis::cache::L2CacheBackendConfig> {
         Box::new(self.clone())
     }

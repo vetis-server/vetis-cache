@@ -1,21 +1,33 @@
-use crate::provider::oka::backend::l2::fs::FilesytemCacheBackendConfig;
-use oka::{CacheBackend, CacheFutureResult, backend::FileSystemBackend};
+use crate::provider::oka::backend::l2::{
+    fs::FilesystemCacheBackendConfig, memcache::MemCacheBackendConfig,
+    redis::RedisCacheBackendConfig,
+};
+use oka::{
+    CacheBackend, CacheFutureResult,
+    backend::{FileSystemBackend, MemcacheBackend, RedisBackend},
+};
 use serde::{Deserialize, Serialize};
 use std::{fmt::Debug, time::Duration};
 use vetis::{ToCompactString, VetisFutureResult, cache::ToL2CacheBackend, errors::VetisError};
 
 pub(crate) mod fs;
+pub(crate) mod memcache;
+pub(crate) mod redis;
 
 #[derive(Serialize, Deserialize, Clone)]
 #[serde(tag = "engine", rename_all = "snake_case")]
 pub enum L2CacheBackendConfig {
-    Filesystem(FilesytemCacheBackendConfig),
+    Filesystem(FilesystemCacheBackendConfig),
+    Memcache(MemCacheBackendConfig),
+    Redis(RedisCacheBackendConfig),
 }
 
 impl Debug for L2CacheBackendConfig {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::Filesystem(config) => config.fmt(f),
+            Self::Memcache(config) => config.fmt(f),
+            Self::Redis(config) => config.fmt(f),
         }
     }
 }
@@ -39,6 +51,18 @@ impl ToL2CacheBackend for L2CacheBackendConfig {
                         .map_err(|e| VetisError::cache(e.to_compact_string()))?;
                     ExternalL2CacheBackend::Filesystem(backend)
                 }
+                L2CacheBackendConfig::Memcache(config) => {
+                    let backend = MemcacheBackend::new(config.url())
+                        .await
+                        .map_err(|e| VetisError::cache(e.to_compact_string()))?;
+                    ExternalL2CacheBackend::Memcache(backend)
+                }
+                L2CacheBackendConfig::Redis(config) => {
+                    let backend = RedisBackend::new(config.url())
+                        .await
+                        .map_err(|e| VetisError::cache(e.to_compact_string()))?;
+                    ExternalL2CacheBackend::Redis(backend)
+                }
             };
             Ok::<Self::L2CacheBackend, VetisError>(external_backend)
         };
@@ -48,6 +72,8 @@ impl ToL2CacheBackend for L2CacheBackendConfig {
 
 pub enum ExternalL2CacheBackend {
     Filesystem(FileSystemBackend),
+    Memcache(MemcacheBackend),
+    Redis(RedisBackend),
 }
 
 unsafe impl Send for ExternalL2CacheBackend {}
@@ -60,6 +86,8 @@ impl CacheBackend for ExternalL2CacheBackend {
         let future = async move {
             match self {
                 Self::Filesystem(backend) => backend.get(key).await,
+                Self::Memcache(backend) => backend.get(key).await,
+                Self::Redis(backend) => backend.get(key).await,
             }
         };
 
@@ -75,6 +103,8 @@ impl CacheBackend for ExternalL2CacheBackend {
         let future = async move {
             match self {
                 Self::Filesystem(backend) => backend.set(key, value, _ttl).await,
+                Self::Memcache(backend) => backend.set(key, value, _ttl).await,
+                Self::Redis(backend) => backend.set(key, value, _ttl).await,
             }
         };
 
@@ -85,6 +115,8 @@ impl CacheBackend for ExternalL2CacheBackend {
         let future = async move {
             match self {
                 Self::Filesystem(backend) => backend.delete(key).await,
+                Self::Memcache(backend) => backend.delete(key).await,
+                Self::Redis(backend) => backend.delete(key).await,
             }
         };
 

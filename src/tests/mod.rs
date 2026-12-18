@@ -1,5 +1,5 @@
 use crate::provider::{
-    FilesytemCacheBackendConfig, MokaCacheBackendConfig, OkaCache, OkaCacheConfig,
+    FilesystemCacheBackendConfig, MokaCacheBackendConfig, OkaCache, OkaCacheConfig,
 };
 use bytes::Bytes;
 use http::StatusCode;
@@ -9,10 +9,10 @@ use tokio::time::sleep;
 use vetis::{Response, VetisTestResult, cache::Cache as _};
 
 #[tokio::test]
-async fn test_can_store_cache() -> VetisTestResult<()> {
+async fn test_can_store_moka_and_fs_cache() -> VetisTestResult<()> {
     let config = OkaCacheConfig::builder()
         .add_l1_backend(MokaCacheBackendConfig::default())
-        .add_l2_backend(FilesytemCacheBackendConfig::default())
+        .add_l2_backend(FilesystemCacheBackendConfig::default())
         .ttl(Duration::from_mins(7))
         .build()?;
     let mut cache = OkaCache::new(config);
@@ -31,10 +31,10 @@ async fn test_can_store_cache() -> VetisTestResult<()> {
 }
 
 #[tokio::test]
-async fn test_can_lookup_cache() -> VetisTestResult<()> {
+async fn test_can_lookup_moka_and_fs_cache() -> VetisTestResult<()> {
     let config = OkaCacheConfig::builder()
         .add_l1_backend(MokaCacheBackendConfig::default())
-        .add_l2_backend(FilesytemCacheBackendConfig::default())
+        .add_l2_backend(FilesystemCacheBackendConfig::default())
         .ttl(Duration::from_secs(7))
         .build()?;
     let mut cache = OkaCache::new(config);
@@ -65,7 +65,7 @@ async fn test_can_lookup_cache() -> VetisTestResult<()> {
 }
 
 #[tokio::test]
-async fn test_can_lookup_cache_l1_expired() -> VetisTestResult<()> {
+async fn test_can_lookup_moka_and_fs_cache_l1_expired() -> VetisTestResult<()> {
     let config = OkaCacheConfig::builder()
         .add_l1_backend(
             MokaCacheBackendConfig::builder()
@@ -73,7 +73,7 @@ async fn test_can_lookup_cache_l1_expired() -> VetisTestResult<()> {
                 .ttl(Duration::from_secs(2))
                 .build(),
         )
-        .add_l2_backend(FilesytemCacheBackendConfig::default())
+        .add_l2_backend(FilesystemCacheBackendConfig::default())
         .ttl(Duration::from_secs(10))
         .build()?;
     let mut cache = OkaCache::new(config);
@@ -106,7 +106,7 @@ async fn test_can_lookup_cache_l1_expired() -> VetisTestResult<()> {
 }
 
 #[tokio::test]
-async fn test_can_lookup_cache_all_expired() -> VetisTestResult<()> {
+async fn test_can_lookup_moka_and_fs_cache_all_expired() -> VetisTestResult<()> {
     let config = OkaCacheConfig::builder()
         .add_l1_backend(
             MokaCacheBackendConfig::builder()
@@ -114,7 +114,7 @@ async fn test_can_lookup_cache_all_expired() -> VetisTestResult<()> {
                 .ttl(Duration::from_secs(2))
                 .build(),
         )
-        .add_l2_backend(FilesytemCacheBackendConfig::default())
+        .add_l2_backend(FilesystemCacheBackendConfig::default())
         .ttl(Duration::from_secs(5))
         .build()?;
     let mut cache = OkaCache::new(config);

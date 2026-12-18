@@ -28,10 +28,6 @@ pub struct OkaCacheConfigBuilder {
 
 impl OkaCacheConfigBuilder {
     /// Allow set a matcher
-    ///
-    /// # Returns
-    ///
-    /// * `Self` - The builder.
     pub fn matcher<M>(mut self, matcher: M) -> Self
     where
         M: MatcherConfig + 'static,
@@ -41,30 +37,18 @@ impl OkaCacheConfigBuilder {
     }
 
     /// Allow set a global ttl
-    ///
-    /// # Returns
-    ///
-    /// * `Self` - The builder.
     pub fn ttl(mut self, ttl: impl Into<Duration>) -> Self {
         self.ttl = ttl.into();
         self
     }
 
     /// Allow set a max max body size
-    ///
-    /// # Returns
-    ///
-    /// * `Self` - The builder.
     pub fn max_body_size(mut self, max_size: impl Into<Size>) -> Self {
         self.max_body_size = max_size.into();
         self
     }
 
     /// Allow add per status ttl
-    ///
-    /// # Returns
-    ///
-    /// * `Self` - The builder.
     pub fn add_status_tll(mut self, code: &str, duration: Duration) -> Self {
         match self.status_ttl {
             None => {
@@ -80,30 +64,18 @@ impl OkaCacheConfigBuilder {
     }
 
     /// Allow set a l1 cache backend
-    ///
-    /// # Returns
-    ///
-    /// * `Self` - The builder.
     pub fn add_l1_backend(mut self, config: impl Into<L1CacheBackendConfig>) -> Self {
         self.l1_backend = Some(config.into());
         self
     }
 
     /// Allow set a l2 cache backend
-    ///
-    /// # Returns
-    ///
-    /// * `Self` - The builder.
     pub fn add_l2_backend(mut self, config: impl Into<L2CacheBackendConfig>) -> Self {
         self.l2_backend = Some(config.into());
         self
     }
 
     /// Build the `CacheHookConfig` with the configured settings.
-    ///
-    /// # Returns
-    ///
-    /// * `VetisResult<CacheHookConfig>` - The `CacheHookConfig` with the configured settings.
     pub fn build(self) -> VetisResult<OkaCacheConfig> {
         let Some(l1_backend) = self.l1_backend else {
             return Err(VetisError::cache("Missing L1 cache configuration"));
@@ -187,10 +159,6 @@ impl OkaCacheConfig {
     }
 
     /// Allow create a new `OkaCacheConfigBuilder` with default settings.
-    ///
-    /// # Returns
-    ///
-    /// * `OkaCacheConfigBuilder` - The builder.
     pub fn builder() -> OkaCacheConfigBuilder {
         OkaCacheConfigBuilder {
             matcher: None,
@@ -230,14 +198,6 @@ unsafe impl Sync for OkaCache {}
 
 impl OkaCache {
     /// Create a new cache with provided configuration
-    ///
-    /// # Arguments
-    ///
-    /// * `config` - The configuration for cache provider
-    ///
-    /// # Returns
-    ///
-    /// * `OkaCache` - The cache provider
     pub fn new(config: OkaCacheConfig) -> OkaCache {
         OkaCache {
             matcher: None,
@@ -247,19 +207,11 @@ impl OkaCache {
     }
 
     /// Return cache config
-    ///
-    /// # Returns
-    ///
-    /// * `&OkaCacheConfig` - The cache configuration
     pub fn config(&self) -> &OkaCacheConfig {
         &self.config
     }
 
     /// Return mutable cache config
-    ///
-    /// # Returns
-    ///
-    /// * `&mut OkaCacheConfig` - The mutable cache configuration
     pub fn config_mut(&mut self) -> &mut OkaCacheConfig {
         &mut self.config
     }
