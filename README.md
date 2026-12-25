@@ -56,9 +56,32 @@ cache:
 
 ### Configuration Options
 
-#### StaticPathConfig
+#### OkaCacheConfig
 
 - **matcher**: If set, this hook will be only called if request meet the criteria defined by him, otherwise, all requests will call this hook (optional)
+- **ttl**: How much time a cache entry should live
+- **max_body_size**: Which is the max body size to be cache, response body bigger than this size won't be cached
+- **l1_backend**: Configuration for in memory cache
+- **l2_backend**: Configuration for secondary cache
+
+##### L1 Backend
+
+For L1 backend, we only have moka available at this moment with the following settings:
+
+###### Moka
+
+- **engine**: "moka"
+- **max_items**: Max number of entries to sit on memory cache
+- **ttl**: Duration of this cache entry
+
+##### L1 Backend
+
+For L1 backend, we only have moka available at this moment with the following settings:
+
+###### Filesystem
+
+- **engine**: "filesystem"
+- **base_dir**: Where cache files will be created
 
 ## Runtime-Specific Modules
 
